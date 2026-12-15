@@ -299,29 +299,110 @@ let g:startify_session_dir = expand('~/.vim/sessions')
 call mkdir(g:startify_session_dir, 'p')
 let g:startify_files_number = 8
 let g:startify_enable_special = 0
+let g:startify_disable_at_vimenter = 1
+let g:startify_update_oldfiles = 1
+let g:startify_session_sort = 1
+let g:startify_relative_path = 1
+" Startify 自己的 padding 固定留白；真正的位置在 Startify 打开后由 CenterStartify() 统一调整。
+let g:startify_padding_left = 4
+
+let s:ui_icon_vim  = nr2char(0xe62b)
+let s:ui_icon_file = nr2char(0xf15b)
+let s:ui_icon_search = nr2char(0xf002)
+let s:ui_icon_bolt = nr2char(0xf0e7)
+let s:ui_icon_folder = nr2char(0xf07b)
+let s:ui_icon_time = nr2char(0xf017)
+let s:ui_icon_gear = nr2char(0xf013)
+let s:ui_icon_help = nr2char(0xf059)
 
 function! VimStartifyHeader() abort
-  return startify#center(startify#fortune#boxed(['  VIM 9.2', '  TokyoNight Storm']))
+  let l:top = repeat([''], max([0, (&lines - 34) / 2]))
+  return startify#center(l:top + [
+        \ '',
+        \ s:ui_icon_vim . '  VIM',
+        \ '9.2  /  TokyoNight Storm',
+        \ '',
+        \ ])
 endfunction
 
 let g:startify_custom_header = 'VimStartifyHeader()'
 let g:startify_custom_footer = [
       \ '',
-      \ '   <Space>ff 找文件   <Space>e 文件树   <Space>fg 全文搜索   :q 退出',
+      \ '  <Space>ff 找文件   <Space>e 文件树   <Space>fg 全文搜索   :q 退出',
+      \ '  ' . s:ui_icon_gear . '  ~/.vimrc',
       \ ]
 let g:startify_lists = [
-      \ {'type': 'files',     'header': ['  最近文件']},
-      \ {'type': 'bookmarks', 'header': ['  快捷入口']},
-      \ {'type': 'sessions',  'header': ['  会话']},
+      \ {'type': 'files',    'header': ['', '  ' . s:ui_icon_file . '  最近文件']},
+      \ {'type': 'commands', 'header': ['', '  ' . s:ui_icon_bolt . '  快捷入口']},
+      \ {'type': 'sessions', 'header': ['', '  ' . s:ui_icon_time . '  会话']},
       \ ]
-let g:startify_bookmarks = [
-      \ {'c': '~/.vimrc'},
-      \ {'n': '~/.config/nvim'},
+let g:startify_commands = [
+      \ {'f': [s:ui_icon_search . '  查找文件', 'Files']},
+      \ {'g': [s:ui_icon_search . '  全文搜索', 'Rg']},
+      \ {'n': [s:ui_icon_folder . '  文件树', 'NERDTreeToggle']},
+      \ {'c': [s:ui_icon_gear . '  编辑 vimrc', 'edit ~/.vimrc']},
+      \ {'h': [s:ui_icon_help . '  帮助', 'help']},
       \ ]
+
+function! StartifyEntryFormat() abort
+  return 'WebDevIconsGetFileTypeSymbol(absolute_path) ." ". entry_path'
+endfunction
+
+" 把列表和 footer 作为一整块移到窗口中间；header 保持 Startify 自己的居中。
+function! CenterStartify(...) abort
+  if &filetype !=# 'startify' || !exists('b:startify') || get(b:, 'startify_centered', 0)
+    return
+  endif
+  let l:was_modifiable = &l:modifiable
+  setlocal modifiable
+  try
+    let l:header_lines = len(get(g:, 'startify_header', []))
+    let l:max_width = 0
+    for l:line in getline(l:header_lines + 1, '$')
+      if l:line !~# '^\s*\['
+        continue
+      endif
+      let l:max_width = max([l:max_width, strdisplaywidth(substitute(l:line, '^\s*', '', ''))])
+    endfor
+    if l:max_width == 0
+      return
+    endif
+    let l:target = max([g:startify_padding_left, (winwidth(0) - l:max_width) / 2])
+    let l:extra = l:target - g:startify_padding_left
+    if l:extra > 0
+      let l:lnum = l:header_lines + 1
+      while l:lnum <= line('$')
+        let l:text = getline(l:lnum)
+        if !empty(trim(l:text))
+          call setline(l:lnum, repeat(' ', l:extra) . l:text)
+        endif
+        let l:lnum += 1
+      endwhile
+    endif
+    let b:startify_centered = 1
+    let l:first = search('^\s*\[', 'nW')
+    if l:first > 0
+      call cursor(l:first, l:target + 5)
+    endif
+  finally
+    if !l:was_modifiable
+      setlocal nomodifiable
+    endif
+  endtry
+endfunction
+
+function! OpenStartify(timer) abort
+  if argc() > 0 || line('$') > 1 || getline(1) !=# '' || &filetype ==# 'startify'
+    return
+  endif
+  silent Startify
+  call timer_start(80, 'CenterStartify')
+endfunction
 
 augroup vim_startify_resize
   autocmd!
-  autocmd VimResized * if &filetype ==# 'startify' | silent Startify | endif
+  autocmd VimEnter * call timer_start(400, 'OpenStartify')
+  autocmd VimResized * if &filetype ==# 'startify' | silent Startify | call timer_start(80, 'CenterStartify') | endif
 augroup END
 
 let g:webdevicons_enable = 1
@@ -367,40 +448,101 @@ hi Pmenu guibg=#1f2335 guifg=#c0caf5
 hi PmenuBorder guibg=#1f2335 guifg=#7aa2f7 gui=bold
 hi PmenuSel guibg=#7aa2f7 guifg=#1a1b26
 hi StartifyHeader guifg=#7aa2f7 gui=bold
-hi StartifyFooter guifg=#565f89
+hi StartifyFooter guifg=#737aa2
 hi StartifySection guifg=#7dcfff gui=bold
 hi StartifyFile guifg=#c0caf5
 hi StartifyPath guifg=#565f89
 hi StartifySlash guifg=#565f89
 hi StartifyNumber guifg=#ff9e64
 hi StartifyBracket guifg=#565f89
+hi StartifySpecial guifg=#565f89
 hi StartifySelect guibg=#33467c guifg=#c0caf5
 
-" ---------- 居中命令行预览 ----------
+" ---------- 居中命令行预览 + 补全建议 ----------
 " Vim 没有 Neovim noice 那种原生命令行浮窗；这里用 popup 叠一个居中预览，
 " 底部原生命令行仍在，输入、补全、历史行为不变。
 let s:cmd_popup = -1
+let s:cmd_cache_text = ''
+let s:cmd_cache_cwd = ''
+let s:cmd_cache = []
 
-function! s:CmdPopupText() abort
-  return getcmdtype() . getcmdline()
+" 返回当前输入对应的补全候选；命令名和参数分别处理，避免每次按键都扫大目录。
+function! s:CmdCompletion() abort
+  let l:text = getcmdline()
+  if getcmdtype() !=# ':' || empty(l:text) || len(l:text) > 80
+    return []
+  endif
+  if l:text ==# s:cmd_cache_text && getcwd() ==# s:cmd_cache_cwd
+    return copy(s:cmd_cache)
+  endif
+
+  try
+    if l:text =~# '^\s*[A-Za-z][A-Za-z0-9]*$'
+      let l:items = getcompletion(l:text, 'command', 1)
+    else
+      let l:items = getcompletion(l:text, 'cmdline', 1)
+    endif
+  catch
+    let l:items = []
+  endtry
+
+  let l:items = filter(uniq(sort(l:items)), 'v:val !=# ""')
+  let l:items = map(l:items[:7], 'strcharpart(v:val, 0, 54)')
+  let s:cmd_cache_text = l:text
+  let s:cmd_cache_cwd = getcwd()
+  let s:cmd_cache = l:items
+  return copy(l:items)
+endfunction
+
+function! s:CmdPopupLines() abort
+  let l:head = getcmdtype() . getcmdline()
+  let l:items = s:CmdCompletion()
+  let l:lines = [l:head]
+  if !empty(l:items)
+    call add(l:lines, repeat('-', 44))
+    call extend(l:lines, map(copy(l:items), '"  " . v:val'))
+    call add(l:lines, '  Tab 补全  |  Enter 执行  |  Esc 取消')
+  elseif getcmdtype() ==# ':'
+    call add(l:lines, '  Tab 补全  |  Enter 执行  |  Esc 取消')
+  else
+    call add(l:lines, '  Enter 搜索  |  Esc 取消')
+  endif
+  return l:lines
+endfunction
+
+function! s:CmdPopupWidth(lines) abort
+  let l:width = 56
+  for l:line in a:lines
+    let l:width = max([l:width, strdisplaywidth(l:line) + 8])
+  endfor
+  return min([100, l:width])
 endfunction
 
 function! s:CmdPopupShow() abort
-  let l:text = s:CmdPopupText()
+  if wildmenumode()
+    call s:CmdPopupClose()
+    return
+  endif
+
+  let l:lines = s:CmdPopupLines()
+  let l:width = s:CmdPopupWidth(l:lines)
   if s:cmd_popup != -1 && !empty(popup_getpos(s:cmd_popup))
-    call popup_settext(s:cmd_popup, [l:text])
+    call popup_settext(s:cmd_popup, l:lines)
     call popup_setoptions(s:cmd_popup, {
-          \ 'minwidth': max([56, min([100, strdisplaywidth(l:text) + 8])]),
+          \ 'minwidth': l:width,
+          \ 'maxwidth': 100,
+          \ 'maxheight': 14,
           \ })
   else
-    let s:cmd_popup = popup_create([l:text], {
+    let s:cmd_popup = popup_create(l:lines, {
           \ 'pos': 'center',
           \ 'border': [1, 1, 1, 1],
           \ 'borderhighlight': ['PmenuBorder'],
           \ 'highlight': 'Pmenu',
           \ 'padding': [1, 2, 1, 2],
-          \ 'minwidth': 56,
+          \ 'minwidth': l:width,
           \ 'maxwidth': 100,
+          \ 'maxheight': 14,
           \ 'zindex': 300,
           \ 'mapping': 0,
           \ })
@@ -412,6 +554,9 @@ function! s:CmdPopupClose() abort
     call popup_close(s:cmd_popup)
     let s:cmd_popup = -1
   endif
+  let s:cmd_cache_text = ''
+  let s:cmd_cache_cwd = ''
+  let s:cmd_cache = []
 endfunction
 
 if has('popupwin')

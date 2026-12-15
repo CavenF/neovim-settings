@@ -9,8 +9,8 @@
 - `vim/vimrc`：完整配置，使用 vim-plug 管理插件。
 - 插件默认安装到 `~/.vim/plugged`。
 - 主题：TokyoNight Storm，透明背景；状态栏 airline `night_owl`。
-- 启动页：Startify 居中 boxed 字标，带最近文件、快捷入口和底部键位提示。
-- 命令行：输入 `:` / `/` / `?` 时在屏幕中央显示一个 popup 预览框。
+- 启动页：Startify 居中的 doom 风格仪表盘，保留最近文件、快捷入口、会话和底部键位提示，带 Nerd Font 图标。
+- 命令行：输入 `:` / `/` / `?` 时在屏幕中央显示 popup；输入 `:` 命令时会同时列出补全候选，`Tab` 仍使用 Vim 原生补全。
 - 代码缩进线：indentLine。
 
 ## 安装
@@ -63,8 +63,9 @@ Leader 是空格。
 |---|---|
 | 缩进、搜索、折叠、剪贴板、键位 | `vim/vimrc` |
 | 插件清单 | `vim/vimrc` 的 `call plug#begin` 段 |
-| Startify 标题、最近文件、快捷入口 | `g:startify_*` |
-| 居中命令框宽度 / 边框 / 高亮 | `s:CmdPopupShow()`、`hi PmenuBorder` |
+| Startify 标题、最近文件、快捷入口 | `VimStartifyHeader()`、`g:startify_lists`、`g:startify_commands` |
+| Startify 水平 / 垂直居中 | `CenterStartify()`、`VimStartifyHeader()` 里的 `l:top` |
+| 命令框宽度 / 边框 / 补全候选 | `s:CmdCompletion()`、`s:CmdPopupShow()`、`hi PmenuBorder` |
 | 缩进线字符 / 颜色 / 排除项 | `g:indentLine_*` |
 | airline 主题 | `g:airline_theme` |
 | TokyoNight 变体 | `g:tokyonight_style`（`storm` / `night`） |
@@ -74,7 +75,8 @@ Leader 是空格。
 - Vim 9 没有内置 LSP；补全以 `omnifunc`、`auto-pairs`、fzf 为主。需要完整 LSP 时用 Neovim，或另装 coc/vim-lsp。
 - Vim 9.2 没有 `winborder`，浮窗边框不能用 Neovim 的圆角配置。
 - `vim-sleuth` 可能把 Markdown 识别为 4 空格；全局默认是 2 空格。
-- 居中命令框是 popup 预览，不是替换原生命令行；底部原生 command line 仍会显示。Vim 没有提供完全隐藏原生 cmdline 的接口。
+- 居中命令框是 popup 预览，不是替换原生命令行；底部原生 command line 仍会显示。`Tab` 补全使用 Vim 原生 wildmenu，popup 里的列表只是候选提示，不能直接用方向键选中。Vim 没有提供完全隐藏原生 cmdline 的接口。
+- Startify 在窗口尺寸稳定后约 0.4 秒打开，避免终端先给 80 列、随后 resize 导致标题和列表没有真正居中。
 - 配置不含任何 API Key、账号、密码或本机私有凭据。
 
 ## License
