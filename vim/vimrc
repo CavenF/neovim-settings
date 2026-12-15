@@ -312,7 +312,7 @@ let g:startify_custom_header = [
       \ ]
 let g:startify_custom_footer = [
       \ '',
-      \ '   <Space>f 找文件   <Space>e 文件树   <Space>g 全文搜索   :q 退出',
+      \ '   <Space>ff 找文件   <Space>e 文件树   <Space>fg 全文搜索   :q 退出',
       \ ]
 let g:startify_lists = [
       \ {'type': 'files',     'header': ['  最近文件']},
