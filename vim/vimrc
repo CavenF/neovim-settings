@@ -299,17 +299,12 @@ let g:startify_session_dir = expand('~/.vim/sessions')
 call mkdir(g:startify_session_dir, 'p')
 let g:startify_files_number = 8
 let g:startify_enable_special = 0
-let g:startify_custom_header = [
-      \ '   #     #  ###  #     #',
-      \ '   #     #   #   ##   ##',
-      \ '   #     #   #   # # # #',
-      \ '    #   #    #   #  #  #',
-      \ '     ###    ###  #     #',
-      \ '',
-      \ '   Vim 9.2  |  TokyoNight Storm',
-      \ '   ─────────────────────────────────────────',
-      \ '',
-      \ ]
+
+function! VimStartifyHeader() abort
+  return startify#center(startify#fortune#boxed(['  VIM 9.2', '  TokyoNight Storm']))
+endfunction
+
+let g:startify_custom_header = 'VimStartifyHeader()'
 let g:startify_custom_footer = [
       \ '',
       \ '   <Space>ff 找文件   <Space>e 文件树   <Space>fg 全文搜索   :q 退出',
@@ -323,6 +318,11 @@ let g:startify_bookmarks = [
       \ {'c': '~/.vimrc'},
       \ {'n': '~/.config/nvim'},
       \ ]
+
+augroup vim_startify_resize
+  autocmd!
+  autocmd VimResized * if &filetype ==# 'startify' | silent Startify | endif
+augroup END
 
 let g:webdevicons_enable = 1
 let g:webdevicons_enable_nerdtree = 1
@@ -364,6 +364,7 @@ hi WinSeparator guifg=#3b4261
 hi Search guibg=#e0af68 guifg=#1a1b26 gui=bold
 hi CurSearch guibg=#ff966c guifg=#1a1b26 gui=bold
 hi Pmenu guibg=#1f2335 guifg=#c0caf5
+hi PmenuBorder guibg=#1f2335 guifg=#7aa2f7 gui=bold
 hi PmenuSel guibg=#7aa2f7 guifg=#1a1b26
 hi StartifyHeader guifg=#7aa2f7 gui=bold
 hi StartifyFooter guifg=#565f89
@@ -374,3 +375,52 @@ hi StartifySlash guifg=#565f89
 hi StartifyNumber guifg=#ff9e64
 hi StartifyBracket guifg=#565f89
 hi StartifySelect guibg=#33467c guifg=#c0caf5
+
+" ---------- 居中命令行预览 ----------
+" Vim 没有 Neovim noice 那种原生命令行浮窗；这里用 popup 叠一个居中预览，
+" 底部原生命令行仍在，输入、补全、历史行为不变。
+let s:cmd_popup = -1
+
+function! s:CmdPopupText() abort
+  return getcmdtype() . getcmdline()
+endfunction
+
+function! s:CmdPopupShow() abort
+  let l:text = s:CmdPopupText()
+  if s:cmd_popup != -1 && !empty(popup_getpos(s:cmd_popup))
+    call popup_settext(s:cmd_popup, [l:text])
+    call popup_setoptions(s:cmd_popup, {
+          \ 'minwidth': max([56, min([100, strdisplaywidth(l:text) + 8])]),
+          \ })
+  else
+    let s:cmd_popup = popup_create([l:text], {
+          \ 'pos': 'center',
+          \ 'border': [1, 1, 1, 1],
+          \ 'borderhighlight': ['PmenuBorder'],
+          \ 'highlight': 'Pmenu',
+          \ 'padding': [1, 2, 1, 2],
+          \ 'minwidth': 56,
+          \ 'maxwidth': 100,
+          \ 'zindex': 300,
+          \ 'mapping': 0,
+          \ })
+  endif
+endfunction
+
+function! s:CmdPopupClose() abort
+  if s:cmd_popup != -1
+    call popup_close(s:cmd_popup)
+    let s:cmd_popup = -1
+  endif
+endfunction
+
+if has('popupwin')
+  augroup vim_cmdline_popup
+    autocmd!
+    autocmd CmdlineEnter * call s:CmdPopupShow()
+    autocmd CmdlineChanged * call s:CmdPopupShow()
+    autocmd CmdlineLeave * call s:CmdPopupClose()
+  augroup END
+endif
+
+

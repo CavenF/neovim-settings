@@ -1,6 +1,6 @@
 # Vim 9.2 配置
 
-个人日常使用的 Vim 配置。它参考同仓库 Neovim 配置的操作习惯，但保留 Vim 的轻量和终端友好：不引入 LSP 全家桶，启动约 70–80 ms。
+个人日常使用的 Vim 配置。它参考同仓库 Neovim 配置的操作习惯，但保留 Vim 的轻量和终端友好：不引入 LSP 全家桶，启动约 70 ms。
 
 > 这份配置在 `vim-config` 分支；仓库 `main` 分支仍然是 Neovim 配置。
 
@@ -9,7 +9,9 @@
 - `vim/vimrc`：完整配置，使用 vim-plug 管理插件。
 - 插件默认安装到 `~/.vim/plugged`。
 - 主题：TokyoNight Storm，透明背景；状态栏 airline `night_owl`。
-- 启动页：Startify；代码缩进线：indentLine。
+- 启动页：Startify 居中 boxed 字标，带最近文件、快捷入口和底部键位提示。
+- 命令行：输入 `:` / `/` / `?` 时在屏幕中央显示一个 popup 预览框。
+- 代码缩进线：indentLine。
 
 ## 安装
 
@@ -62,6 +64,7 @@ Leader 是空格。
 | 缩进、搜索、折叠、剪贴板、键位 | `vim/vimrc` |
 | 插件清单 | `vim/vimrc` 的 `call plug#begin` 段 |
 | Startify 标题、最近文件、快捷入口 | `g:startify_*` |
+| 居中命令框宽度 / 边框 / 高亮 | `s:CmdPopupShow()`、`hi PmenuBorder` |
 | 缩进线字符 / 颜色 / 排除项 | `g:indentLine_*` |
 | airline 主题 | `g:airline_theme` |
 | TokyoNight 变体 | `g:tokyonight_style`（`storm` / `night`） |
@@ -71,6 +74,7 @@ Leader 是空格。
 - Vim 9 没有内置 LSP；补全以 `omnifunc`、`auto-pairs`、fzf 为主。需要完整 LSP 时用 Neovim，或另装 coc/vim-lsp。
 - Vim 9.2 没有 `winborder`，浮窗边框不能用 Neovim 的圆角配置。
 - `vim-sleuth` 可能把 Markdown 识别为 4 空格；全局默认是 2 空格。
+- 居中命令框是 popup 预览，不是替换原生命令行；底部原生 command line 仍会显示。Vim 没有提供完全隐藏原生 cmdline 的接口。
 - 配置不含任何 API Key、账号、密码或本机私有凭据。
 
 ## License
