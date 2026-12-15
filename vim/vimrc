@@ -1,0 +1,376 @@
+" ============================================================
+" Vim 9 日常配置
+" 参考 ~/.config/nvim 的操作习惯，但保留 Vim 的轻量与终端友好
+" 分区：基础显示 / 编辑 / 搜索折叠 / 剪贴板 / 键位 / 插件 / 外观
+" ============================================================
+
+scriptencoding utf-8
+set nocompatible
+filetype plugin indent on
+syntax enable
+
+let mapleader = " "
+let maplocalleader = "\\"
+
+" ---------- 基础显示 ----------
+set background=dark
+set termguicolors
+set number
+set norelativenumber
+set cursorline
+set laststatus=2
+set showtabline=1
+set ruler
+set showcmd
+set noshowmode
+set wildmenu
+set wildmode=longest:full,full
+set wildoptions=pum
+set scrolloff=8
+set sidescrolloff=8
+set signcolumn=yes
+set updatetime=200
+set lazyredraw
+set ttyfast
+set synmaxcol=300
+set belloff=all
+set shortmess+=c
+set list
+set listchars=tab:>-,trail:.,nbsp:+
+set fillchars+=foldopen:▾,foldclose:▸
+set fillchars+=eob:\ 
+set showbreak=↳
+set display=truncate
+set ambiwidth=double
+set pumheight=12
+
+" ---------- 编码与文件 ----------
+set encoding=utf-8
+set fileencoding=utf-8
+set fileformats=unix,dos
+set backspace=indent,eol,start
+set nobackup
+set nowritebackup
+set undofile
+set undolevels=1000
+set history=1000
+set hidden
+set autoread
+set confirm
+call mkdir(expand('~/.cache/vim/undo'), 'p')
+call mkdir(expand('~/.cache/vim/swap'), 'p')
+let &undodir = expand('~/.cache/vim/undo')
+let &directory = expand('~/.cache/vim/swap') . '//'
+
+" ---------- 缩进 ----------
+set autoindent
+set smartindent
+set tabstop=2
+set shiftwidth=2
+set softtabstop=2
+set expandtab
+set shiftround
+set breakindent
+set linebreak
+set nowrap
+
+" ---------- 搜索 ----------
+set incsearch
+set hlsearch
+set ignorecase
+set smartcase
+
+" ---------- 折叠 ----------
+set foldmethod=indent
+set foldlevel=99
+set foldlevelstart=99
+set foldenable
+set foldcolumn=0
+
+" ---------- 分屏与终端 ----------
+set splitbelow
+set splitright
+set equalalways
+set termwinsize=12x0
+
+" buffer 多于一个时才显示顶部 tabline，空启动不让 Startify 顶上留一条空栏
+function! s:UpdateTabline() abort
+  let l:count = len(filter(range(1, bufnr('$')), 'buflisted(v:val)'))
+  let &showtabline = l:count > 1 ? 2 : 1
+endfunction
+
+augroup vim_user_tabline
+  autocmd!
+  autocmd VimEnter,BufAdd,BufDelete,BufEnter * call s:UpdateTabline()
+augroup END
+
+" ---------- 补全 ----------
+set completeopt=menu,menuone,noselect
+set omnifunc=syntaxcomplete#Complete
+
+" ---------- Wayland 剪贴板 ----------
+" 本机 Vim 编译为 -clipboard，但带 +clipboard_provider；
+" 用 wl-copy / wl-paste 实现系统剪贴板，不依赖 X11。
+if has('clipboard_provider') && exists('v:clipproviders') && executable('wl-copy') && executable('wl-paste')
+  function! s:WlAvailable() abort
+    return executable('wl-copy') && executable('wl-paste')
+  endfunction
+
+  function! s:WlCopy(reg, type, lines) abort
+    let l:cmd = ['wl-copy']
+    if a:reg ==# '*'
+      call add(l:cmd, '--primary')
+    endif
+    call system(join(l:cmd, ' '), a:lines)
+  endfunction
+
+  function! s:WlPaste(reg) abort
+    let l:cmd = ['wl-paste', '--no-newline', '--type', 'text/plain;charset=utf-8']
+    if a:reg ==# '*'
+      call add(l:cmd, '--primary')
+    endif
+    return ['', split(system(join(l:cmd, ' ')), "\n", 1)]
+  endfunction
+
+  let v:clipproviders['wl_clipboard'] = {
+        \ 'available': function('s:WlAvailable'),
+        \ 'copy': {'+': function('s:WlCopy'), '*': function('s:WlCopy')},
+        \ 'paste': {'+': function('s:WlPaste'), '*': function('s:WlPaste')},
+        \ }
+  set clipmethod=wl_clipboard
+  set clipboard=unnamedplus
+endif
+
+" ---------- 文件类型细则 ----------
+augroup vim_user_filetypes
+  autocmd!
+  autocmd FileType python setlocal tabstop=4 shiftwidth=4 softtabstop=4 expandtab
+  autocmd FileType go setlocal noexpandtab tabstop=4 shiftwidth=4 softtabstop=4
+  autocmd FileType make setlocal noexpandtab
+  autocmd FileType yaml,json,jsonc setlocal tabstop=2 shiftwidth=2 softtabstop=2 expandtab
+  autocmd FileType markdown,text setlocal wrap linebreak spell spelllang=en
+  autocmd FileType markdown setlocal conceallevel=0
+  autocmd FileType * if &omnifunc ==# '' | setlocal omnifunc=syntaxcomplete#Complete | endif
+augroup END
+
+" 保存时去掉行尾空白（Markdown 的行尾两个空格是硬换行，跳过）
+function! s:TrimTrailingWhitespace() abort
+  if &filetype ==# 'markdown'
+    return
+  endif
+  let l:view = winsaveview()
+  silent! keeppatterns %s/\s\+$//e
+  call winrestview(l:view)
+endfunction
+
+augroup vim_user_write
+  autocmd!
+  autocmd BufWritePre * call s:TrimTrailingWhitespace()
+augroup END
+
+" ---------- fcitx5 输入法 ----------
+if executable('fcitx5-remote')
+  function! s:FcitxLeave() abort
+    let g:fcitx_state = trim(system('fcitx5-remote'))
+    call job_start(['fcitx5-remote', '-c'])
+  endfunction
+
+  function! s:FcitxEnter() abort
+    if get(g:, 'fcitx_state', '1') ==# '2'
+      call job_start(['fcitx5-remote', '-o'])
+    endif
+  endfunction
+
+  augroup vim_user_fcitx
+    autocmd!
+    autocmd InsertLeave * call s:FcitxLeave()
+    autocmd InsertEnter * call s:FcitxEnter()
+    autocmd VimEnter * call job_start(['fcitx5-remote', '-c'])
+  augroup END
+endif
+
+" ---------- 通用键位 ----------
+inoremap jk <Esc>
+nnoremap <silent> <leader>w :write<CR>
+nnoremap <silent> <leader>wa :wall<CR>
+nnoremap <silent> <leader>h :nohlsearch<CR>
+
+function! s:CloseBufferOrQuit() abort
+  let l:listed = filter(range(1, bufnr('$')), 'buflisted(v:val)')
+  if len(l:listed) <= 1
+    quit
+  else
+    bdelete
+  endif
+endfunction
+
+nnoremap <silent> <leader>q :call <SID>CloseBufferOrQuit()<CR>
+nnoremap <silent> <leader>bd :bdelete<CR>
+nnoremap <silent> <leader>bn :bnext<CR>
+nnoremap <silent> <leader>bp :bprevious<CR>
+
+nnoremap <C-h> <C-w>h
+nnoremap <C-j> <C-w>j
+nnoremap <C-k> <C-w>k
+nnoremap <C-l> <C-w>l
+
+nnoremap <leader>y "+y
+vnoremap <leader>y "+y
+nnoremap <leader>p "+p
+vnoremap <leader>p "+p
+
+" 按缩进重排整个文件，保留光标位置
+nnoremap <silent> <leader>f mzgg=G`z
+
+" 折叠
+nnoremap <Tab> za
+nnoremap <silent> <leader>zm zM
+nnoremap <silent> <leader>zr zR
+
+" 文件与搜索（fzf.vim）
+nnoremap <silent> <C-p> :Files<CR>
+nnoremap <silent> <C-f> :Rg<CR>
+nnoremap <silent> <C-b> :NERDTreeToggle<CR>
+nnoremap <silent> <leader>ff :Files<CR>
+nnoremap <silent> <leader>fg :Rg<CR>
+nnoremap <silent> <leader>fb :Buffers<CR>
+nnoremap <silent> <leader>fh :Help<CR>
+nnoremap <silent> <leader>e :NERDTreeToggle<CR>
+nnoremap <silent> <leader>E :NERDTreeFind<CR>
+
+" Git hunk 操作（gitgutter）
+nnoremap <silent> ]c :GitGutterNextHunk<CR>
+nnoremap <silent> [c :GitGutterPrevHunk<CR>
+nnoremap <silent> <leader>gp :GitGutterPreviewHunk<CR>
+nnoremap <silent> <leader>gs :GitGutterStageHunk<CR>
+nnoremap <silent> <leader>gr :GitGutterUndoHunk<CR>
+
+" 终端
+nnoremap <silent> <leader>tt :botright split \| terminal ++curwin<CR>
+tnoremap <Esc> <C-\><C-n>
+tnoremap <C-h> <C-\><C-n><C-w>h
+tnoremap <C-j> <C-\><C-n><C-w>j
+tnoremap <C-k> <C-\><C-n><C-w>k
+tnoremap <C-l> <C-\><C-n><C-w>l
+
+if executable('lazygit')
+  nnoremap <silent> <leader>gg :botright split \| terminal ++curwin lazygit<CR>
+endif
+
+" Startify 会话
+nnoremap <silent> <leader>ss :SSave<CR>
+nnoremap <silent> <leader>sl :SLoad<CR>
+
+" ---------- 插件 ----------
+let g:NERDTreeWinSize = 30
+let g:NERDTreeQuitOnOpen = 0
+let g:NERDTreeShowHidden = 0
+let g:NERDTreeShowBookmarks = 1
+
+let g:airline_powerline_fonts = 1
+let g:airline_theme = 'night_owl'
+let g:airline#extensions#branch#enabled = 1
+let g:airline#extensions#hunks#enabled = 1
+let g:airline#extensions#whitespace#enabled = 0
+let g:airline#extensions#tabline#enabled = 1
+let g:airline#extensions#tabline#show_buffers = 1
+let g:airline#extensions#tabline#show_tabs = 0
+let g:airline#extensions#tabline#buffer_nr_show = 1
+let g:airline#extensions#tabline#formatter = 'unique_tail'
+
+let g:gitgutter_realtime = 0
+let g:gitgutter_eager = 0
+let g:gitgutter_map_keys = 0
+
+let g:fzf_layout = {'down': '~35%'}
+let g:fzf_preview_window = ['right:50%', 'ctrl-/']
+
+let g:indentLine_char = '│'
+let g:indentLine_color_term = 60
+let g:indentLine_color_gui = '#565f89'
+let g:indentLine_conceallevel = 2
+let g:indentLine_fileTypeExclude = ['markdown', 'help', 'startify', 'nerdtree', 'json', 'jsonc']
+let g:indentLine_bufTypeExclude = ['help', 'terminal', 'nofile', 'quickfix']
+let g:indentLine_bufNameExclude = ['NERD_tree.*', '\[Startify\]']
+let g:indentLine_maxLines = 2000
+let g:indentLine_faster = 1
+
+let g:startify_session_dir = expand('~/.vim/sessions')
+call mkdir(g:startify_session_dir, 'p')
+let g:startify_files_number = 8
+let g:startify_enable_special = 0
+let g:startify_custom_header = [
+      \ '   #     #  ###  #     #',
+      \ '   #     #   #   ##   ##',
+      \ '   #     #   #   # # # #',
+      \ '    #   #    #   #  #  #',
+      \ '     ###    ###  #     #',
+      \ '',
+      \ '   Vim 9.2  |  TokyoNight Storm',
+      \ '   ─────────────────────────────────────────',
+      \ '',
+      \ ]
+let g:startify_custom_footer = [
+      \ '',
+      \ '   <Space>f 找文件   <Space>e 文件树   <Space>g 全文搜索   :q 退出',
+      \ ]
+let g:startify_lists = [
+      \ {'type': 'files',     'header': ['  最近文件']},
+      \ {'type': 'bookmarks', 'header': ['  快捷入口']},
+      \ {'type': 'sessions',  'header': ['  会话']},
+      \ ]
+let g:startify_bookmarks = [
+      \ {'c': '~/.vimrc'},
+      \ {'n': '~/.config/nvim'},
+      \ ]
+
+let g:webdevicons_enable = 1
+let g:webdevicons_enable_nerdtree = 1
+let g:webdevicons_enable_airline_tabline = 1
+let g:webdevicons_enable_airline_statusline = 1
+let g:webdevicons_enable_startify = 1
+
+set wildignore+=*/node_modules/*,*/dist/*,*/build/*,*/target/*,*/vendor/*,*/.git/*,*.pyc,*.o,*.class
+
+call plug#begin('~/.vim/plugged')
+Plug 'preservim/nerdtree', { 'on': ['NERDTreeToggle', 'NERDTreeFind', 'NERDTree'] }
+Plug 'ryanoasis/vim-devicons'
+Plug 'vim-airline/vim-airline'
+Plug 'vim-airline/vim-airline-themes'
+Plug 'ghifarit53/tokyonight-vim'
+Plug 'airblade/vim-gitgutter'
+Plug 'tpope/vim-commentary'
+Plug 'tpope/vim-surround'
+Plug 'jiangmiao/auto-pairs'
+Plug 'junegunn/fzf.vim', { 'on': ['Files', 'Rg', 'Buffers', 'Help'] }
+Plug 'Yggdroot/indentLine'
+Plug 'mhinz/vim-startify'
+Plug 'tpope/vim-sleuth'
+call plug#end()
+
+" ---------- 配色 ----------
+let g:tokyonight_style = 'storm'
+let g:tokyonight_transparent_background = 1
+colorscheme tokyonight
+
+" 透明背景 + 醒目搜索高亮
+hi Normal guibg=NONE ctermbg=NONE
+hi NonText guibg=NONE
+hi LineNr guibg=NONE guifg=#565f89
+hi CursorLine guibg=#24283b
+hi CursorLineNr guifg=#7aa2f7 gui=bold
+hi Visual guibg=#33467c
+hi WinSeparator guifg=#3b4261
+hi Search guibg=#e0af68 guifg=#1a1b26 gui=bold
+hi CurSearch guibg=#ff966c guifg=#1a1b26 gui=bold
+hi Pmenu guibg=#1f2335 guifg=#c0caf5
+hi PmenuSel guibg=#7aa2f7 guifg=#1a1b26
+hi StartifyHeader guifg=#7aa2f7 gui=bold
+hi StartifyFooter guifg=#565f89
+hi StartifySection guifg=#7dcfff gui=bold
+hi StartifyFile guifg=#c0caf5
+hi StartifyPath guifg=#565f89
+hi StartifySlash guifg=#565f89
+hi StartifyNumber guifg=#ff9e64
+hi StartifyBracket guifg=#565f89
+hi StartifySelect guibg=#33467c guifg=#c0caf5
