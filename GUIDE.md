@@ -47,6 +47,14 @@
 
 你现在的 `jk` 会在插入模式里退出（相当于 Esc）。如果打字时经常误触，把 `lua/config/keymaps.lua` 第 6 行删掉即可。
 
+### 启动页
+
+空启动时是 dashboard-nvim 的 doom 首页：
+
+- **最近文件**：列出 5 条真实存在的最近文件，按 `0`–`4` 或 `Enter` 打开；按 `r` 打开 Telescope 的全部 oldfiles。
+- **快捷入口**：`f` 找文件、`g` 全文搜索、`r` 最近文件、`n` 新建、`e` 文件树、`c` 编辑 `init.lua`、`h` 帮助、`p` 插件管理、`q` 退出。
+- 底部保留 `<Space>ff` / `<Space>fg` / `<Space>e` / `:q` 提示。
+
 ---
 
 ## 1. VSCode 功能对照表
