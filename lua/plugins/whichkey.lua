@@ -16,7 +16,7 @@ return {
         },
         win = {
           border = "rounded",
-          margin = { 1, 2, 1, 2 },
+          padding = { 1, 2 },
         },
       })
 
