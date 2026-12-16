@@ -15,10 +15,43 @@ local function clear_dashboard_gap(buf)
   for i, line in ipairs(lines) do
     if line:match("^%s*i%s*$") then
       local modifiable = vim.api.nvim_get_option_value("modifiable", { buf = buf })
+      -- 擦字符会让 buffer 变成 modified=true，退出时 :qa 会报 E37；改完要还原
+      local modified = vim.api.nvim_get_option_value("modified", { buf = buf })
       vim.api.nvim_set_option_value("modifiable", true, { buf = buf })
       vim.api.nvim_buf_set_text(buf, i - 1, 0, i - 1, #line, { " " })
       vim.api.nvim_set_option_value("modifiable", modifiable, { buf = buf })
+      vim.api.nvim_set_option_value("modified", modified, { buf = buf })
       break
+    end
+  end
+end
+
+-- 初始光标落在第一个可执行条目上（否则停在“最近文件 Recent”标题行，按 Enter 没反应）
+local function focus_first_dashboard_item(buf)
+  if not vim.api.nvim_buf_is_valid(buf) then
+    return
+  end
+  local win = vim.fn.bufwinid(buf)
+  if win == -1 then
+    return
+  end
+  local db = require("dashboard")
+  local center = db.opts and db.opts.config and db.opts.config.center
+  if not center then
+    return
+  end
+  local lines = vim.api.nvim_buf_get_lines(buf, 0, -1, false)
+  for _, item in ipairs(center) do
+    if item.action and item.desc and item.desc ~= "" then
+      for i, line in ipairs(lines) do
+        if line:find(item.desc, 1, true) then
+          local col = line:find("%w")
+          if col then
+            vim.api.nvim_win_set_cursor(win, { i, col - 1 })
+            return
+          end
+        end
+      end
     end
   end
 end
@@ -28,6 +61,7 @@ vim.api.nvim_create_autocmd("FileType", {
   callback = function(args)
     vim.defer_fn(function()
       clear_dashboard_gap(args.buf)
+      focus_first_dashboard_item(args.buf)
     end, 60)
   end,
 })
