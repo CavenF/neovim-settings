@@ -48,7 +48,7 @@ keymap("n", "<leader>rn", vim.lsp.buf.rename, { desc = "重命名" })
 keymap("n", "<leader>ca", vim.lsp.buf.code_action, { desc = "代码操作" })
 keymap("n", "gr", vim.lsp.buf.references, { desc = "查看引用" })
 keymap("n", "<leader>f", function()
-  vim.lsp.buf.format({ async = true })
+  require("conform").format({ async = true, lsp_format = "fallback", timeout_ms = 1000 })
 end, { desc = "格式化" })
 -- 【💥 完美契合的折叠快捷键】
 -- 切换折叠（za 的逻辑：如果是闭合的则打开，如果是打开的则闭合）
@@ -60,7 +60,13 @@ vim.keymap.set("n", "<Leader>zm", "zM", { desc = "折叠所有代码块", norema
 -- 全部展开 (zR)
 vim.keymap.set("n", "<Leader>zr", "zR", { desc = "展开所有代码块", noremap = true, silent = true })
 -- 6. Git 工具
-keymap("n", "<leader>gg", ":LazyGit<cr>", { desc = "打开 LazyGit" })
+keymap("n", "<leader>gg", function()
+  if vim.fn.executable("lazygit") == 1 then
+    vim.cmd("LazyGit")
+  else
+    vim.notify("lazygit 未安装：请先安装 lazygit 再使用 <Space>gg", vim.log.levels.WARN)
+  end
+end, { desc = "打开 LazyGit" })
 
 -- 7. <leader>tt 快速开关底部浮动终端
 keymap("n", "<leader>tt", ":ToggleTerm<cr>", { desc = "开关浮动终端" })
