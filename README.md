@@ -16,6 +16,7 @@
 - **调试**：nvim-dap + dap-ui，内置 JS/TS 与 Python 配置。
 - **保存即格式化**：conform.nvim（stylua / prettierd / ruff / black），ESLint 通过 nvim-lint 显示。
 - **界面润色**：TokyoNight Storm 透明主题、lualine、bufferline、noice 居中命令行、dressing 浮窗、indent-blankline 缩进线、nvim-scrollbar 滚动条、dashboard 启动页。
+- **启动页**：dashboard-nvim doom 主题；最近文件 5 条（`[0]`–`[4]` 直达）、快捷入口 `f/g/r/n/e/c/h/p/q`、Vim Startify 风格 footer。
 - **Markdown**：render-markdown.nvim 实时渲染，`<leader>mt` 切换源码/渲染。
 - **可选 AI 补全**：minuet-ai，只有在设置 `DEEPSEEK_API_KEY` 后才启用；配置文件里只保存环境变量名。
 

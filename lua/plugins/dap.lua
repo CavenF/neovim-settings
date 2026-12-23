@@ -9,19 +9,69 @@ return {
     },
     -- 按 F5 时才加载，不在启动时占时间
     keys = {
-      { "<F5>", function() require("dap").continue() end, desc = "继续/启动调试" },
-      { "<F10>", function() require("dap").step_over() end, desc = "单步跳过" },
-      { "<F11>", function() require("dap").step_into() end, desc = "单步进入" },
-      { "<F7>", function() require("dap").step_out() end, desc = "单步跳出" },
-      { "<leader>db", function() require("dap").toggle_breakpoint() end, desc = "切换断点" },
+      {
+        "<F5>",
+        function()
+          require("dap").continue()
+        end,
+        desc = "继续/启动调试",
+      },
+      {
+        "<F10>",
+        function()
+          require("dap").step_over()
+        end,
+        desc = "单步跳过",
+      },
+      {
+        "<F11>",
+        function()
+          require("dap").step_into()
+        end,
+        desc = "单步进入",
+      },
+      {
+        "<F7>",
+        function()
+          require("dap").step_out()
+        end,
+        desc = "单步跳出",
+      },
+      {
+        "<leader>db",
+        function()
+          require("dap").toggle_breakpoint()
+        end,
+        desc = "切换断点",
+      },
       {
         "<leader>dB",
-        function() require("dap").set_breakpoint(vim.fn.input("条件断点: ")) end,
+        function()
+          require("dap").set_breakpoint(vim.fn.input("条件断点: "))
+        end,
         desc = "条件断点",
       },
-      { "<leader>du", function() require("dapui").toggle() end, desc = "开关调试面板" },
-      { "<leader>dr", function() require("dap").repl.toggle() end, desc = "开关 REPL" },
-      { "<leader>dx", function() require("dap").terminate() end, desc = "结束调试" },
+      {
+        "<leader>du",
+        function()
+          require("dapui").toggle()
+        end,
+        desc = "开关调试面板",
+      },
+      {
+        "<leader>dr",
+        function()
+          require("dap").repl.toggle()
+        end,
+        desc = "开关 REPL",
+      },
+      {
+        "<leader>dx",
+        function()
+          require("dap").terminate()
+        end,
+        desc = "结束调试",
+      },
     },
     config = function()
       local dap = require("dap")
@@ -75,7 +125,12 @@ return {
         if config.request == "attach" then
           local port = (config.connect or config).port
           local host = (config.connect or config).host or "127.0.0.1"
-          cb({ type = "server", port = assert(port, "`connect.port` is required"), host = host, options = { source_filetype = "python" } })
+          cb({
+            type = "server",
+            port = assert(port, "`connect.port` is required"),
+            host = host,
+            options = { source_filetype = "python" },
+          })
         else
           cb({ type = "executable", command = debugpy, args = { "-m", "debugpy.adapter" } })
         end

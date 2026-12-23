@@ -12,6 +12,7 @@ This repository contains configuration and lock files only. **No API keys, token
 - Debugging with nvim-dap + dap-ui for JS/TS and Python.
 - Format-on-save with conform.nvim (stylua / prettierd / ruff / black) and ESLint diagnostics.
 - UI polish: TokyoNight Storm, lualine, bufferline, noice, dressing, indent-blankline, nvim-scrollbar, dashboard.
+- Dashboard: 5 recent files (`[0]`–`[4]`), quick actions `f/g/r/n/e/c/h/p/q`, and a Vim Startify-style footer.
 - Optional minuet-ai completion; only reads `DEEPSEEK_API_KEY` from the environment.
 
 ## Requirements

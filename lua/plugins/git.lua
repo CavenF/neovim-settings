@@ -17,12 +17,18 @@ return {
         local map = function(lhs, rhs, desc)
           vim.keymap.set("n", lhs, rhs, { buffer = bufnr, desc = desc })
         end
-        map("]c", function() gs.nav_hunk("next") end, "下一个 Git 改动")
-        map("[c", function() gs.nav_hunk("prev") end, "上一个 Git 改动")
+        map("]c", function()
+          gs.nav_hunk("next")
+        end, "下一个 Git 改动")
+        map("[c", function()
+          gs.nav_hunk("prev")
+        end, "上一个 Git 改动")
         map("<leader>gp", gs.preview_hunk, "预览当前改动")
         map("<leader>gs", gs.stage_hunk, "暂存当前改动")
         map("<leader>gr", gs.reset_hunk, "撤销当前改动")
-        map("<leader>gb", function() gs.blame_line({ full = true }) end, "查看行 blame")
+        map("<leader>gb", function()
+          gs.blame_line({ full = true })
+        end, "查看行 blame")
       end,
     },
   },

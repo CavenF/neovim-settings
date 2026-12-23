@@ -23,12 +23,12 @@ return {
             return { "   ", "OilSpecial" }
           end
           local icons = {
-            ["M"] = { "  ", "DiagnosticWarn" },   -- 修改
-            ["A"] = { "  ", "DiagnosticOk" },      -- 新增
-            ["D"] = { "  ", "DiagnosticError" },   -- 删除
-            ["R"] = { "  ", "DiagnosticHint" },    -- 重命名
-            ["?"] = { "  ", "DiagnosticInfo" },    -- 未跟踪
-            ["!"] = { "  ", "DiagnosticWarn" },    -- 忽略
+            ["M"] = { "  ", "DiagnosticWarn" }, -- 修改
+            ["A"] = { "  ", "DiagnosticOk" }, -- 新增
+            ["D"] = { "  ", "DiagnosticError" }, -- 删除
+            ["R"] = { "  ", "DiagnosticHint" }, -- 重命名
+            ["?"] = { "  ", "DiagnosticInfo" }, -- 未跟踪
+            ["!"] = { "  ", "DiagnosticWarn" }, -- 忽略
           }
           local icon = icons[status] or { "   ", "OilSpecial" }
           return icon
@@ -70,7 +70,7 @@ return {
         },
         -- 在文件列表中显示的列
         columns = {
-          "icon",       -- 文件图标
+          "icon", -- 文件图标
           "git_status", -- Git 状态
         },
         -- 浮动窗口配置

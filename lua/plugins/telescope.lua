@@ -1,10 +1,10 @@
 return {
   "nvim-telescope/telescope.nvim",
   branch = "master", -- 使用主分支以适配最新 Neovim
-  lazy = false,      -- 启动即加载，保证 <C-p>/<C-f> 和 :Telescope 随时可用
+  lazy = false, -- 启动即加载，保证 <C-p>/<C-f> 和 :Telescope 随时可用
   dependencies = {
     "nvim-lua/plenary.nvim",
-    { "nvim-telescope/telescope-fzf-native.nvim", build = "make" }
+    { "nvim-telescope/telescope-fzf-native.nvim", build = "make" },
   },
   keys = {
     { "<leader>ff", "<cmd>Telescope find_files<cr>", desc = "Telescope 查找文件" },
