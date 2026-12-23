@@ -31,8 +31,8 @@ return {
           documentation = cmp.config.window.bordered(),
         },
         mapping = cmp.mapping.preset.insert({
-          ["<C-Space>"] = cmp.mapping.complete(),   -- 手动唤出补全
-          ["<C-e>"] = cmp.mapping.abort(),          -- 关闭补全
+          ["<C-Space>"] = cmp.mapping.complete(), -- 手动唤出补全
+          ["<C-e>"] = cmp.mapping.abort(), -- 关闭补全
           ["<CR>"] = cmp.mapping.confirm({ select = true }),
           ["<Tab>"] = cmp.mapping(function(fallback)
             if cmp.visible() then

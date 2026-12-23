@@ -17,16 +17,16 @@ return {
     dependencies = { "williamboman/mason.nvim" },
     opts = {
       ensure_installed = {
-        "lua_ls",      -- Lua
-        "ts_ls",       -- JS/TS/JSX/TSX
-        "vue_ls",      -- Vue
-        "vtsls",       -- Vue 的 TS 部分（vue_ls 3.x 必须搭配它）
-        "pyright",     -- Python
-        "cssls",       -- CSS/SCSS/LESS
-        "html",        -- HTML
-        "emmet_ls",    -- Emmet
-        "marksman",    -- Markdown
-        "jsonls",      -- JSON
+        "lua_ls", -- Lua
+        "ts_ls", -- JS/TS/JSX/TSX
+        "vue_ls", -- Vue
+        "vtsls", -- Vue 的 TS 部分（vue_ls 3.x 必须搭配它）
+        "pyright", -- Python
+        "cssls", -- CSS/SCSS/LESS
+        "html", -- HTML
+        "emmet_ls", -- Emmet
+        "marksman", -- Markdown
+        "jsonls", -- JSON
         "tailwindcss", -- Tailwind（只会在有配置的项目里启动）
       },
     },
@@ -94,8 +94,14 @@ return {
       vim.lsp.config("tailwindcss", {
         root_dir = function(bufnr, on_dir)
           local markers = {
-            "tailwind.config.js", "tailwind.config.cjs", "tailwind.config.mjs", "tailwind.config.ts",
-            "postcss.config.js", "postcss.config.cjs", "postcss.config.mjs", "postcss.config.ts",
+            "tailwind.config.js",
+            "tailwind.config.cjs",
+            "tailwind.config.mjs",
+            "tailwind.config.ts",
+            "postcss.config.js",
+            "postcss.config.cjs",
+            "postcss.config.mjs",
+            "postcss.config.ts",
           }
           local root = vim.fs.root(bufnr, markers)
           if root then
@@ -118,7 +124,8 @@ return {
       })
 
       -- vtsls 默认会接管所有 TS/JS，这里限制成只在 .vue 文件启动，避免和 ts_ls 重复
-      local vue_ls_path = vim.fn.stdpath("data") .. "/mason/packages/vue-language-server/node_modules/@vue/language-server"
+      local vue_ls_path = vim.fn.stdpath("data")
+        .. "/mason/packages/vue-language-server/node_modules/@vue/language-server"
       vim.lsp.config("vtsls", {
         filetypes = { "vue" },
         settings = {
@@ -154,7 +161,8 @@ return {
       })
 
       -- Rust：rust-analyzer 由 rustup 安装到 ~/.cargo/bin
-      vim.lsp.config("rust_analyzer", {        cmd = { vim.fn.expand("~/.cargo/bin/rust-analyzer") },
+      vim.lsp.config("rust_analyzer", {
+        cmd = { vim.fn.expand("~/.cargo/bin/rust-analyzer") },
         -- 默认 root_dir 依赖 cargo 在 PATH，这里直接用 Cargo.toml 找项目根
         root_dir = function(bufnr, on_dir)
           local root = vim.fs.root(bufnr, { "Cargo.toml", "Cargo.lock", ".git" })
@@ -180,8 +188,11 @@ return {
           -- 多模块 Maven 优先用仓库根（.git），否则退回最近的 pom.xml
           local root = vim.fs.root(bufnr, { ".git" })
             or vim.fs.root(bufnr, {
-              "pom.xml", "build.gradle", "build.gradle.kts",
-              "settings.gradle", "settings.gradle.kts",
+              "pom.xml",
+              "build.gradle",
+              "build.gradle.kts",
+              "settings.gradle",
+              "settings.gradle.kts",
             })
           if root then
             on_dir(root)

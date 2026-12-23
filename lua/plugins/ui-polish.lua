@@ -88,8 +88,16 @@ return {
       scope = { enabled = true, show_start = false, show_end = false },
       exclude = {
         filetypes = {
-          "help", "alpha", "dashboard", "neo-tree", "oil",
-          "Trouble", "lazy", "mason", "notify", "toggleterm",
+          "help",
+          "alpha",
+          "dashboard",
+          "neo-tree",
+          "oil",
+          "Trouble",
+          "lazy",
+          "mason",
+          "notify",
+          "toggleterm",
         },
       },
     },
@@ -115,7 +123,14 @@ return {
       providers = { cursor = false, search = false, diagnostic = true, gitsigns = true },
       exclude = {
         filetypes = {
-          "neo-tree", "oil", "Trouble", "lazy", "mason", "notify", "dashboard", "toggleterm",
+          "neo-tree",
+          "oil",
+          "Trouble",
+          "lazy",
+          "mason",
+          "notify",
+          "dashboard",
+          "toggleterm",
         },
       },
     },
@@ -140,12 +155,7 @@ return {
           if #entries >= limit then
             break
           end
-          if
-            file ~= ""
-            and not seen[file]
-            and not file:match("^term://")
-            and vim.fn.filereadable(file) == 1
-          then
+          if file ~= "" and not seen[file] and not file:match("^term://") and vim.fn.filereadable(file) == 1 then
             seen[file] = true
             local label = vim.fn.fnamemodify(file, ":~")
             local chars = vim.fn.strchars(label)
@@ -176,13 +186,49 @@ return {
       center[#center + 1] = group_gap()
       center[#center + 1] = { icon = db_icon(0xf0e7), desc = "快捷入口  Actions", desc_hl = "DashboardHeader" }
       vim.list_extend(center, {
-        { icon = db_icon(0xf002), desc = "查找文件  Find files", key = "f", key_format = " [%s]", action = "Telescope find_files" },
-        { icon = db_icon(0xf002), desc = "全文搜索  Live grep", key = "g", key_format = " [%s]", action = "Telescope live_grep" },
-        { icon = db_icon(0xf017), desc = "最近文件  Oldfiles", key = "r", key_format = " [%s]", action = "Telescope oldfiles" },
+        {
+          icon = db_icon(0xf002),
+          desc = "查找文件  Find files",
+          key = "f",
+          key_format = " [%s]",
+          action = "Telescope find_files",
+        },
+        {
+          icon = db_icon(0xf002),
+          desc = "全文搜索  Live grep",
+          key = "g",
+          key_format = " [%s]",
+          action = "Telescope live_grep",
+        },
+        {
+          icon = db_icon(0xf017),
+          desc = "最近文件  Oldfiles",
+          key = "r",
+          key_format = " [%s]",
+          action = "Telescope oldfiles",
+        },
         { icon = db_icon(0xf067), desc = "新建文件  New", key = "n", key_format = " [%s]", action = "enew" },
-        { icon = db_icon(0xf07b), desc = "文件树  Neo-tree", key = "e", key_format = " [%s]", action = "Neotree toggle" },
-        { icon = db_icon(0xf013), desc = "编辑配置  init.lua", key = "c", key_format = " [%s]", action = "edit ~/.config/nvim/init.lua" },
-        { icon = db_icon(0xf059), desc = "帮助  Help tags", key = "h", key_format = " [%s]", action = "Telescope help_tags" },
+        {
+          icon = db_icon(0xf07b),
+          desc = "文件树  Neo-tree",
+          key = "e",
+          key_format = " [%s]",
+          action = "Neotree toggle",
+        },
+        {
+          icon = db_icon(0xf013),
+          desc = "编辑配置  init.lua",
+          key = "c",
+          key_format = " [%s]",
+          action = "edit ~/.config/nvim/init.lua",
+        },
+        {
+          icon = db_icon(0xf059),
+          desc = "帮助  Help tags",
+          key = "h",
+          key_format = " [%s]",
+          action = "Telescope help_tags",
+        },
         { icon = db_icon(0xf1b2), desc = "插件管理  Lazy", key = "p", key_format = " [%s]", action = "Lazy" },
         { icon = db_icon(0xf011), desc = "退出  Quit", key = "q", key_format = " [%s]", action = "qa" },
       })

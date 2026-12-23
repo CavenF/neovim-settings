@@ -24,9 +24,21 @@ vim.api.nvim_create_autocmd("VimEnter", {
     local ft = vim.bo[cur].filetype
     if ft ~= "" then
       for _, name in ipairs({
-        "lua_ls", "ts_ls", "vue_ls", "vtsls", "pyright",
-        "cssls", "html", "emmet_ls", "marksman", "jsonls", "tailwindcss",
-        "clangd", "gopls", "rust_analyzer", "jdtls",
+        "lua_ls",
+        "ts_ls",
+        "vue_ls",
+        "vtsls",
+        "pyright",
+        "cssls",
+        "html",
+        "emmet_ls",
+        "marksman",
+        "jsonls",
+        "tailwindcss",
+        "clangd",
+        "gopls",
+        "rust_analyzer",
+        "jdtls",
       }) do
         local cfg = vim.lsp.config[name]
         if cfg and cfg.filetypes and vim.tbl_contains(cfg.filetypes, ft) then

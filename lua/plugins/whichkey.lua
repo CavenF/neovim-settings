@@ -22,7 +22,7 @@ return {
 
       -- 注册按键描述
       wk.add({
-        { "<leader>",  group = "用户自定义" },
+        { "<leader>", group = "用户自定义" },
         { "<leader>w", desc = "保存文件" },
         { "<leader>q", desc = "关闭窗口" },
         { "<leader>h", desc = "取消搜索高亮" },
@@ -37,13 +37,13 @@ return {
         { "<leader>fb", desc = "Buffer 列表" },
         { "<leader>fh", desc = "查找帮助" },
         { "<leader>d", desc = "查看诊断" },
-        { "<leader>x",  group = "诊断与列表" },
+        { "<leader>x", group = "诊断与列表" },
         { "<leader>xx", desc = "Problems（全部文件）" },
         { "<leader>xX", desc = "Problems（当前文件）" },
         { "<leader>xs", desc = "符号大纲" },
         { "<leader>xl", desc = "定义/引用列表" },
         { "<leader>xt", desc = "TODO 列表（quickfix）" },
-        { "<leader>E",  desc = "neo-tree 文件树" },
+        { "<leader>E", desc = "neo-tree 文件树" },
         { "<leader>sr", desc = "全局搜索替换" },
         { "<leader>sR", desc = "替换光标下的词" },
         { "<leader>ih", desc = "开关行内类型提示" },
@@ -62,7 +62,7 @@ return {
         { "<leader>zr", desc = "展开所有" },
         { "gd", desc = "跳转定义" },
         { "gr", desc = "查看引用" },
-        { "K",  desc = "悬浮文档" },
+        { "K", desc = "悬浮文档" },
       })
     end,
   },

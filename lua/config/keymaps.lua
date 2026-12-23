@@ -47,7 +47,9 @@ keymap("n", "K", vim.lsp.buf.hover, { desc = "悬浮文档" })
 keymap("n", "<leader>rn", vim.lsp.buf.rename, { desc = "重命名" })
 keymap("n", "<leader>ca", vim.lsp.buf.code_action, { desc = "代码操作" })
 keymap("n", "gr", vim.lsp.buf.references, { desc = "查看引用" })
-keymap("n", "<leader>f", function() vim.lsp.buf.format({ async = true }) end, { desc = "格式化" })
+keymap("n", "<leader>f", function()
+  vim.lsp.buf.format({ async = true })
+end, { desc = "格式化" })
 -- 【💥 完美契合的折叠快捷键】
 -- 切换折叠（za 的逻辑：如果是闭合的则打开，如果是打开的则闭合）
 vim.keymap.set("n", "<Tab>", "za", { desc = "折叠/展开当前代码块", noremap = true, silent = true })

@@ -118,14 +118,16 @@ vim.api.nvim_create_autocmd("FileType", {
 
 vim.api.nvim_create_autocmd("TextYankPost", {
   group = augroup,
-  callback = function() vim.highlight.on_yank({ higroup = "Visual", timeout = 200 }) end,
+  callback = function()
+    vim.highlight.on_yank({ higroup = "Visual", timeout = 200 })
+  end,
 })
 
 --------------------------------------------------
 -- VSCode 观感与保存行为
 --------------------------------------------------
 
-opt.pumheight = 12        -- 补全菜单最多 12 行
+opt.pumheight = 12 -- 补全菜单最多 12 行
 opt.winborder = "rounded" -- 所有浮窗圆角（补全、hover、LSP 文档）
 opt.shortmess:append("c") -- 补全时不再刷 “match 1 of 3” 消息
 
@@ -150,4 +152,3 @@ vim.diagnostic.config({
   update_in_insert = false,
   severity_sort = true,
 })
-

@@ -26,12 +26,12 @@ return {
         virtualtext = {
           auto_trigger_ft = has_key and { "*" } or {},
           keymap = {
-            accept = "<A-A>",       -- 接受整段建议
-            accept_line = "<A-a>",  -- 接受一行
-            accept_word = "<A-w>",  -- 接受一个词
+            accept = "<A-A>", -- 接受整段建议
+            accept_line = "<A-a>", -- 接受一行
+            accept_word = "<A-w>", -- 接受一个词
             prev = "<A-[>",
             next = "<A-]>",
-            dismiss = "<A-e>",      -- 丢弃建议
+            dismiss = "<A-e>", -- 丢弃建议
           },
         },
         notify = has_key and "warn" or false,
