@@ -3,6 +3,8 @@
 -- 且手写那套用的是 Mason 包名（typescript-language-server / css-lsp 等），
 -- nvim-lspconfig 里并不存在这些 server 名，导致同一语言被挂载两次（诊断翻倍）。
 -- 现在统一交给 mason-lspconfig 自动启用，只在需要个性化时覆盖。
+local lsp_servers = require("config.lsp_servers")
+
 return {
   {
     "williamboman/mason.nvim",
@@ -16,19 +18,7 @@ return {
     "williamboman/mason-lspconfig.nvim",
     dependencies = { "williamboman/mason.nvim" },
     opts = {
-      ensure_installed = {
-        "lua_ls", -- Lua
-        "ts_ls", -- JS/TS/JSX/TSX
-        "vue_ls", -- Vue
-        "vtsls", -- Vue 的 TS 部分（vue_ls 3.x 必须搭配它）
-        "pyright", -- Python
-        "cssls", -- CSS/SCSS/LESS
-        "html", -- HTML
-        "emmet_ls", -- Emmet
-        "marksman", -- Markdown
-        "jsonls", -- JSON
-        "tailwindcss", -- Tailwind（只会在有配置的项目里启动）
-      },
+      ensure_installed = lsp_servers.mason,
     },
   },
 
@@ -39,6 +29,18 @@ return {
       -- rust-analyzer 的默认 root_dir 会检查 cargo 是否在 PATH；
       -- rustup 装在 ~/.cargo/bin，但桌面启动的 nvim 往往没有这个 PATH，先补上
       vim.env.PATH = vim.fn.expand("~/.cargo/bin") .. ":" .. vim.env.PATH
+
+      -- 优先使用本机固定路径，不存在时回退到 PATH 中的同名命令，便于换机迁移
+      local function resolve_executable(local_path, fallback)
+        local expanded = vim.fn.expand(local_path)
+        if vim.fn.executable(expanded) == 1 then
+          return expanded
+        end
+        if vim.fn.executable(fallback) == 1 then
+          return fallback
+        end
+        return expanded
+      end
 
       -- 所有 server 共用 cmp 的补全能力（含 snippet 支持）
       vim.lsp.config("*", {
@@ -149,9 +151,9 @@ return {
         cmd = { "clangd" },
       })
 
-      -- Go：gopls 装在 Go-Data/bin，用绝对路径，避免终端 PATH 不同导致找不到
+      -- Go：优先使用 Go-Data/bin，缺失时回退 PATH
       vim.lsp.config("gopls", {
-        cmd = { vim.fn.expand("~/JetBrainsProject/Go-Project/Go-Data/bin/gopls") },
+        cmd = { resolve_executable("~/JetBrainsProject/Go-Project/Go-Data/bin/gopls", "gopls") },
         settings = {
           gopls = {
             analyses = { unusedparams = true },
@@ -160,9 +162,9 @@ return {
         },
       })
 
-      -- Rust：rust-analyzer 由 rustup 安装到 ~/.cargo/bin
+      -- Rust：优先使用 rustup 安装的 ~/.cargo/bin，缺失时回退 PATH
       vim.lsp.config("rust_analyzer", {
-        cmd = { vim.fn.expand("~/.cargo/bin/rust-analyzer") },
+        cmd = { resolve_executable("~/.cargo/bin/rust-analyzer", "rust-analyzer") },
         -- 默认 root_dir 依赖 cargo 在 PATH，这里直接用 Cargo.toml 找项目根
         root_dir = function(bufnr, on_dir)
           local root = vim.fs.root(bufnr, { "Cargo.toml", "Cargo.lock", ".git" })
@@ -181,9 +183,9 @@ return {
       })
 
       -- Java：jdtls 1.63 的 Eclipse 运行时要求 Java 25+，
-      -- 用 wrapper 固定 jdk-26，避免默认 java 17 起不来
+      -- 用 wrapper 固定 jdk-26，避免默认 java 17 起不来；wrapper 缺失时回退 PATH 的 jdtls
       vim.lsp.config("jdtls", {
-        cmd = { vim.fn.expand("~/.local/share/jdtls/bin/jdtls-nvim") },
+        cmd = { resolve_executable("~/.local/share/jdtls/bin/jdtls-nvim", "jdtls") },
         root_dir = function(bufnr, on_dir)
           -- 多模块 Maven 优先用仓库根（.git），否则退回最近的 pom.xml
           local root = vim.fs.root(bufnr, { ".git" })
