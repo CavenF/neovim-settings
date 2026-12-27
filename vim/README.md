@@ -10,7 +10,7 @@
 - 插件默认安装到 `~/.vim/plugged`。
 - 主题：TokyoNight Storm，透明背景；状态栏 airline `night_owl`。
 - 启动页：Startify 居中的 doom 风格仪表盘，保留最近文件、快捷入口、会话和底部键位提示，带 Nerd Font 图标。
-- 命令行：输入 `:` / `/` / `?` 时在屏幕中央显示 popup；输入 `:` 命令时会同时列出补全候选，`Tab` 仍使用 Vim 原生补全。
+- 命令行：输入 `:` / `/` / `?` 时在屏幕中央显示 popup；空 `:` 会列出常用命令，命令名支持前缀优先和 `matchfuzzy` 模糊匹配，`Tab` 仍使用 Vim 原生补全（候选在原生 wildmenu 中选择）。
 - 代码缩进线：indentLine。
 
 ## 安装
@@ -36,7 +36,8 @@ vim +PlugInstall
 | fzf、ripgrep | 文件查找、全文搜索 |
 | Nerd Font | devicons、airline、NERDTree 图标 |
 | wl-clipboard | Wayland 下的 `wl-copy` / `wl-paste` |
-| fcitx5 | 可选，插入模式自动切输入法 |
+
+> 输入法：Vim 只沿用当前终端的输入法状态，不会在 `VimEnter` / `InsertEnter` / `InsertLeave` 时调用 `fcitx5-remote` 强制切换中英文。
 
 本配置的剪贴板 provider 针对 Wayland 编写；在 X11 或其他环境里，删掉 `~/.vimrc` 中 `Wayland 剪贴板` 段，或改用 `xclip`。
 
@@ -75,7 +76,7 @@ Leader 是空格。
 - Vim 9 没有内置 LSP；补全以 `omnifunc`、`auto-pairs`、fzf 为主。需要完整 LSP 时用 Neovim，或另装 coc/vim-lsp。
 - Vim 9.2 没有 `winborder`，浮窗边框不能用 Neovim 的圆角配置。
 - `vim-sleuth` 可能把 Markdown 识别为 4 空格；全局默认是 2 空格。
-- 居中命令框是 popup 预览，不是替换原生命令行；底部原生 command line 仍会显示。`Tab` 补全使用 Vim 原生 wildmenu，popup 里的列表只是候选提示，不能直接用方向键选中。Vim 没有提供完全隐藏原生 cmdline 的接口。
+- 居中命令框是 popup 预览，不是替换原生命令行；底部原生 command line 仍会显示。popup 里的候选列表只是提示，不接收按键；`Tab` 补全与候选选择由 Vim 原生 wildmenu 提供。Vim 没有提供完全隐藏原生 cmdline 的接口。
 - Startify 在窗口尺寸稳定后约 0.4 秒打开，避免终端先给 80 列、随后 resize 导致标题和列表没有真正居中。
 - 配置不含任何 API Key、账号、密码或本机私有凭据。
 
